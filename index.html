@@ -616,52 +616,6 @@
         >
           Panduan Sheets
         </button>
-        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5 text-xs font-bold">
-          <button
-            id="btn-paper-A4"
-            type="button"
-            onclick="setPaperSize('A4')"
-            class="px-2.5 py-1.5 rounded-md transition cursor-pointer bg-indigo-600 text-white"
-          >
-            A4
-          </button>
-          <button
-            id="btn-paper-F4"
-            type="button"
-            onclick="setPaperSize('F4')"
-            class="px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white"
-          >
-            F4
-          </button>
-        </div>
-        <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5 text-xs font-bold">
-          <button
-            id="btn-orient-portrait"
-            type="button"
-            onclick="setPrintOrientation('portrait')"
-            class="px-2.5 py-1.5 rounded-md transition cursor-pointer bg-slate-700 text-white"
-          >
-            Portrait
-          </button>
-          <button
-            id="btn-orient-landscape"
-            type="button"
-            onclick="setPrintOrientation('landscape')"
-            class="px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white"
-          >
-            Landscape
-          </button>
-        </div>
-        <button
-          type="button"
-          onclick="printWithPaper()"
-          class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-          </svg>
-          <span>Cetak / PDF</span>
-        </button>
       </div>
     </div>
 
@@ -803,8 +757,22 @@
             </span>
             <button
               type="button"
-              onclick="switchTab('data')"
+              onclick="openCardsPrintPreview()"
               class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+            >
+              Preview Cetak
+            </button>
+            <button
+              type="button"
+              onclick="printWithPaper()"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+            >
+              Cetak
+            </button>
+            <button
+              type="button"
+              onclick="switchTab('data')"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-white transition cursor-pointer"
             >
               Kelola Data
             </button>
@@ -897,6 +865,20 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="openRoomsPrintPreview()"
+              class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white transition cursor-pointer"
+            >
+              Preview Cetak
+            </button>
+            <button
+              type="button"
+              onclick="printWithPaper()"
+              class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer"
+            >
+              Cetak
+            </button>
             <button
               type="button"
               onclick="addRoomSlot()"
@@ -1574,7 +1556,7 @@
     <div class="bg-slate-100 rounded-2xl max-w-6xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-300 overflow-hidden">
       <div class="bg-white px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">Preview Cetak Denah Tempat Duduk</h3>
+          <h3 id="print-preview-title" class="text-base sm:text-lg font-bold text-slate-900">Preview Cetak Denah Tempat Duduk</h3>
           <p id="seating-preview-meta" class="text-xs text-slate-500">-</p>
         </div>
         <div class="flex items-center gap-2">
@@ -2256,32 +2238,6 @@
       const scaleLbl = document.getElementById('cfg-print-scale-label');
       if (scaleIn) scaleIn.value = String(scalePercent);
       if (scaleLbl) scaleLbl.textContent = `${scalePercent}%`;
-
-      const btnA4 = document.getElementById('btn-paper-A4');
-      const btnF4 = document.getElementById('btn-paper-F4');
-      if (btnA4 && btnF4) {
-        btnA4.className =
-          normPaper === 'A4'
-            ? 'px-2.5 py-1.5 rounded-md transition cursor-pointer bg-indigo-600 text-white'
-            : 'px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white';
-        btnF4.className =
-          normPaper === 'F4'
-            ? 'px-2.5 py-1.5 rounded-md transition cursor-pointer bg-indigo-600 text-white'
-            : 'px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white';
-      }
-
-      const btnPort = document.getElementById('btn-orient-portrait');
-      const btnLand = document.getElementById('btn-orient-landscape');
-      if (btnPort && btnLand) {
-        btnPort.className =
-          normOrient === 'portrait'
-            ? 'px-2.5 py-1.5 rounded-md transition cursor-pointer bg-slate-700 text-white'
-            : 'px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white';
-        btnLand.className =
-          normOrient === 'landscape'
-            ? 'px-2.5 py-1.5 rounded-md transition cursor-pointer bg-slate-700 text-white'
-            : 'px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white';
-      }
 
       if (notify) {
         const dimLabel = `${normPaper} ${normOrient === 'landscape' ? 'Landscape' : 'Portrait'} (${dims.widthMm}×${dims.heightMm} mm) • Margin ${marginMm} mm • Scale ${scalePercent}%`;
@@ -3080,50 +3036,6 @@
       return `
         <article class="${cardClasses}">
           <div
-            data-room-drag-handle="true"
-            class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-dashed border-slate-200 no-print ${
-              isFree ? 'cursor-grab active:cursor-grabbing' : ''
-            }"
-          >
-            <div class="flex items-center gap-1.5">
-              ${
-                isFree
-                  ? `<span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">⠿ Geser Label</span>`
-                  : ''
-              }
-              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-bold">
-                R. ${escapeHtml(room.roomCode)} &bull; ${room.totalAllocated}/${room.totalCapacity}
-              </span>
-            </div>
-
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                ${index === 0 ? 'disabled' : ''}
-                onclick="moveRoom('${escapeHtml(room.roomCode)}', 'up')"
-                class="px-2 py-1 rounded text-[11px] font-bold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
-              >
-                &uarr;
-              </button>
-              <button
-                type="button"
-                ${index === total - 1 ? 'disabled' : ''}
-                onclick="moveRoom('${escapeHtml(room.roomCode)}', 'down')"
-                class="px-2 py-1 rounded text-[11px] font-bold bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 cursor-pointer"
-              >
-                &darr;
-              </button>
-              <button
-                type="button"
-                onclick="deleteRoom('${escapeHtml(room.roomCode)}')"
-                class="px-2 py-1 rounded text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer"
-              >
-                Hapus
-              </button>
-            </div>
-          </div>
-
-          <div
             data-room-code="${escapeHtml(room.roomCode)}"
             data-sub-key="header"
             style="transform: translate(${headerOff.dx}px, ${headerOff.dy}px);"
@@ -3294,11 +3206,6 @@
 
       // Pratinjau & cetak selalu dipisah per 1 label per halaman agar tidak menumpuk 2 label dalam satu lembar
       const totalPages = Math.ceil(rooms.length / labelsPerPage);
-      const layoutLabelMap = {
-        full: 'Penuh 1 Halaman',
-        centered: 'Tengah Proporsional',
-        compact: 'Lebar Rapi'
-      };
       let chunksHtml = '';
       for (let i = 0; i < rooms.length; i += labelsPerPage) {
         const room = rooms[i];
@@ -3308,10 +3215,6 @@
         chunksHtml += `
           <div style="${signageStyleAttr}" class="room-print-page layout-${singlePageLayout} bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs print-container ${breakCls}">
             <div class="room-single-page-sheet layout-${singlePageLayout} print-scale-stage h-full flex flex-col">
-              <div class="mb-3 pb-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 no-print">
-                <span>Halaman ${pageNum} dari ${totalPages} &bull; 1 Label / Halaman (${escapeHtml(layoutLabelMap[singlePageLayout])})</span>
-                <span class="font-semibold text-indigo-700">Jenjang Aktif: Kelas ${activeGrades.join(', ')} &bull; Font ${signageSize}px</span>
-              </div>
               <div class="room-print-grid grid grid-cols-1 h-full">
                 ${renderRoomCardHtml(room, {
                   index: i,
@@ -3691,6 +3594,7 @@
 
     function openSeatingPrintPreview() {
       const modal = document.getElementById('seating-preview-modal');
+      const titleEl = document.getElementById('print-preview-title');
       const body = document.getElementById('seating-preview-body');
       const meta = document.getElementById('seating-preview-meta');
       if (!modal || !body) return;
@@ -3702,10 +3606,156 @@
       const filteredRooms =
         selectedRoom === 'ALL' ? allRooms : allRooms.filter((r) => r.roomCode === selectedRoom);
 
+      if (titleEl) titleEl.textContent = 'Preview Cetak Denah Tempat Duduk';
       if (meta) {
         meta.textContent = `${gradeInfo.label} • ${filteredRooms.length} Ruangan`;
       }
       body.innerHTML = buildSeatingSheetsHtml(filteredRooms, gradeInfo, true);
+      modal.classList.remove('hidden');
+    }
+
+    function openCardsPrintPreview() {
+      const modal = document.getElementById('seating-preview-modal');
+      const titleEl = document.getElementById('print-preview-title');
+      const body = document.getElementById('seating-preview-body');
+      const meta = document.getElementById('seating-preview-meta');
+      if (!modal || !body) return;
+
+      const list = getFilteredDeskStudents();
+      const cols = 4;
+      const rows = Math.max(1, Number(state.config.rowsPerCol) || 3);
+      const blockSize = cols * rows;
+      const mode = state.config.fillOrder || 'column';
+      const { schoolName, examTitleCard, academicYear } = state.config;
+      const { cardHeightPx, gapPx, pageHeightPx } = computePrintableCardMetrics(rows);
+      const totalBlocks = Math.max(1, Math.ceil(list.length / blockSize));
+
+      if (titleEl) titleEl.textContent = 'Preview Cetak Kartu Nomor Bangku';
+      if (meta) {
+        meta.textContent = `${list.length} Kartu • ${totalBlocks} Halaman (${rows} Baris × 4 Kolom)`;
+      }
+
+      if (list.length === 0) {
+        body.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+            Tidak ada kartu nomor bangku untuk ditampilkan pada preview cetak.
+          </div>
+        `;
+      } else {
+        let html = '';
+        for (let i = 0; i < list.length; i += blockSize) {
+          const slice = list.slice(i, i + blockSize);
+          const arranged = arrangeCardsInBlock(slice, cols, rows, mode);
+          const blockNum = Math.floor(i / blockSize) + 1;
+
+          html += `
+            <div
+              style="--card-print-height:${cardHeightPx}px;--card-print-gap:${gapPx}px;--print-page-height-px:${pageHeightPx}px;"
+              class="card-block-wrapper print-fit-page bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs"
+            >
+              <div class="mb-2.5 pb-1.5 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                <span>Halaman ${blockNum} dari ${totalBlocks} &bull; ${rows} Baris &times; 4 Kolom</span>
+                <span class="font-semibold text-indigo-700">${slice.length} Kartu</span>
+              </div>
+              <div class="desk-card-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                ${arranged
+                  .map((stu) => {
+                    if (!stu) {
+                      return `<div class="border border-dashed border-slate-200 rounded-lg min-h-[112px] hidden sm:block"></div>`;
+                    }
+                    const parsed = parseExamCode(stu.examNumber, stu.participantNo, stu.room);
+                    const absenPart = stu.absen ? ` / ${escapeHtml(stu.absen)}` : '';
+                    return `
+                      <article class="desk-card">
+                        <div class="desk-card-header">
+                          <div class="desk-card-school">${escapeHtml(schoolName)}</div>
+                          <div class="desk-card-title">${escapeHtml(examTitleCard)}</div>
+                          <div class="desk-card-year">${escapeHtml(academicYear)}</div>
+                        </div>
+                        <div class="desk-card-body">
+                          <div class="desk-card-code">${escapeHtml(parsed.combined)}</div>
+                          <div class="desk-card-name">${escapeHtml(stu.name)}</div>
+                          <div class="desk-card-class">${escapeHtml(stu.className)}${absenPart}</div>
+                        </div>
+                      </article>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          `;
+        }
+        body.innerHTML = html;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function openRoomsPrintPreview() {
+      const modal = document.getElementById('seating-preview-modal');
+      const titleEl = document.getElementById('print-preview-title');
+      const body = document.getElementById('seating-preview-body');
+      const meta = document.getElementById('seating-preview-meta');
+      if (!modal || !body) return;
+
+      const allRooms = buildRoomSummaries();
+      const rv = state.config.roomView;
+      const selected = rv.selectedRoom || 'ALL';
+      const grades = [7, 8, 9].filter((g) => rv.visibleGrades[g] !== false);
+      const activeGrades = grades.length > 0 ? grades : [7, 8, 9];
+      const rooms = selected === 'ALL' ? allRooms : allRooms.filter((r) => r.roomCode === selected);
+      const style = rv.style || 'split';
+      const showLogo = rv.showLogo !== false;
+      const showFooter = rv.showFooter !== false;
+      const signageSize = Math.max(32, Math.min(84, Number(rv.signageFontSize) || 52));
+      const singlePageLayout = ['full', 'centered', 'compact'].includes(rv.singlePageLayout)
+        ? rv.singlePageLayout
+        : 'full';
+      const logoHtml = getLogoMarkup();
+      const { schoolName, examTitleRoom, academicYear } = state.config;
+      const dims = getPrintableDimensionsMm();
+
+      if (titleEl) titleEl.textContent = 'Preview Cetak Label Nomor Ruang';
+      if (meta) {
+        meta.textContent = `${rooms.length} Halaman (1 Label / Halaman) • Jenjang Kelas ${activeGrades.join(', ')}`;
+      }
+
+      if (rooms.length === 0) {
+        body.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+            Tidak ada label ruang untuk ditampilkan pada preview cetak.
+          </div>
+        `;
+      } else {
+        body.innerHTML = rooms
+          .map((room, idx) => `
+            <div
+              style="--room-signage-size:${signageSize}px;--print-page-height-px:${dims.effectiveHeightPx}px;"
+              class="room-print-page layout-${singlePageLayout} bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs"
+            >
+              <div class="room-single-page-sheet layout-${singlePageLayout}">
+                <div class="room-print-grid grid grid-cols-1">
+                  ${renderRoomCardHtml(room, {
+                    index: idx,
+                    total: rooms.length,
+                    isSelected: selected === room.roomCode,
+                    style,
+                    showLogo,
+                    showFooter,
+                    grades: activeGrades,
+                    schoolName,
+                    examTitleRoom,
+                    academicYear,
+                    logoHtml,
+                    isFree: false
+                  })}
+                </div>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
       modal.classList.remove('hidden');
     }
 
