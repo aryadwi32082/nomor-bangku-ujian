@@ -277,6 +277,53 @@
       letter-spacing: -0.02em;
     }
 
+    /* Tata letak 1 label penuh per halaman (tampilan layar & cetak) */
+    .room-single-page-sheet {
+      width: 100%;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .room-single-page-sheet.layout-full {
+      justify-content: stretch;
+    }
+
+    .room-single-page-sheet.layout-full .room-card {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 32px;
+    }
+
+    .room-single-page-sheet.layout-full .room-grade-rows-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .room-single-page-sheet.layout-full .room-grade-row-item {
+      padding: 16px 20px;
+    }
+
+    .room-single-page-sheet.layout-centered .room-card {
+      width: 100%;
+      max-width: 780px;
+      margin: auto;
+      padding: 24px 28px;
+    }
+
+    .room-single-page-sheet.layout-compact .room-card {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 22px;
+    }
+
     .free-stage {
       position: relative;
       width: 100%;
@@ -481,9 +528,36 @@
       .room-print-page {
         height: var(--print-page-height-px, auto) !important;
         min-height: var(--print-page-height-px, auto) !important;
+        max-height: var(--print-page-height-px, auto) !important;
+        overflow: hidden !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: space-between !important;
+      }
+
+      .room-print-page .room-single-page-sheet {
+        height: 100% !important;
+        min-height: 100% !important;
+        flex: 1 1 auto !important;
+      }
+
+      .room-print-page.layout-full .room-card {
+        height: 100% !important;
+        max-width: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+
+      .room-print-page.layout-centered .room-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: auto !important;
+      }
+
+      .room-print-page.layout-compact .room-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 auto !important;
       }
 
       .room-print-page .room-print-grid {
@@ -945,25 +1019,38 @@
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">Jenjang Tampil:</span>
-              <div class="flex items-center gap-1">
-                <button id="room-grade-btn-7" type="button" onclick="toggleGradeFilter(7)" class="px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">Kls 7</button>
-                <button id="room-grade-btn-8" type="button" onclick="toggleGradeFilter(8)" class="px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">Kls 8</button>
-                <button id="room-grade-btn-9" type="button" onclick="toggleGradeFilter(9)" class="px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">Kls 9</button>
+              <div id="room-grade-buttons" class="flex items-center gap-1">
+                <button id="room-grade-btn-7" type="button" data-grade="7" onclick="toggleGradeFilter(7)" class="px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">Kls 7</button>
+                <button id="room-grade-btn-8" type="button" data-grade="8" onclick="toggleGradeFilter(8)" class="px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">Kls 8</button>
+                <button id="room-grade-btn-9" type="button" data-grade="9" onclick="toggleGradeFilter(9)" class="px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">Kls 9</button>
               </div>
             </div>
 
             <div>
               <label for="room-per-page-select" class="block text-[11px] font-bold text-slate-700 mb-1">
-                Label per Halaman (Mode Grid)
+                Label per Halaman
               </label>
               <select
                 id="room-per-page-select"
                 onchange="handleLabelsPerPageChange(this.value)"
                 class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
               >
-                <option value="2">2 Label / Halaman</option>
-                <option value="1">1 Label / Halaman</option>
-                <option value="4">4 Label / Halaman (2x2)</option>
+                <option value="1" selected>1 Label / Halaman (Wajib 1)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="room-single-layout-select" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Tata Letak 1 Label per Halaman
+              </label>
+              <select
+                id="room-single-layout-select"
+                onchange="handleSingleRoomLayoutChange(this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              >
+                <option value="full">Penuh 1 Halaman (Stretch)</option>
+                <option value="centered">Tengah Halaman Proporsional</option>
+                <option value="compact">Lebar Rapi Atas-Bawah</option>
               </select>
             </div>
           </div>
@@ -1590,7 +1677,8 @@
           snapGrid: true,
           style: 'split',
           signageFontSize: 52,
-          labelsPerPage: 2,
+          labelsPerPage: 1,
+          singlePageLayout: 'full',
           selectedRoom: 'ALL',
           visibleGrades: { 7: true, 8: true, 9: true },
           showLogo: true,
@@ -1972,11 +2060,24 @@
     }
 
     function updateRoomTypography(key, value) {
-      state.config.roomView = state.config.roomView || {};
+      state.config.roomView = state.config.roomView || createDefaultConfig().roomView;
       state.config.roomView.typography = state.config.roomView.typography || {};
       state.config.roomView.typography[key] = value;
       saveState();
       applyRoomTypographyVars();
+    }
+
+    function syncGradeButtonsUi(visibleGrades) {
+      const vg = visibleGrades || state.config.roomView?.visibleGrades || { 7: true, 8: true, 9: true };
+      [7, 8, 9].forEach((g) => {
+        const btn = document.getElementById(`room-grade-btn-${g}`);
+        if (!btn) return;
+        const active = vg[g] !== false;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-xs'
+          : 'px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-white text-slate-500 border-slate-300 hover:bg-slate-100';
+      });
     }
 
     function populateForms() {
@@ -1988,9 +2089,6 @@
       document.getElementById('cfg-title-card').value = cfg.examTitleCard;
       document.getElementById('cfg-title-room').value = cfg.examTitleRoom;
       document.getElementById('cfg-year').value = cfg.academicYear;
-      document.getElementById('cfg-q7').value = cfg.roomCapacities[7] ?? 16;
-      document.getElementById('cfg-q8').value = cfg.roomCapacities[8] ?? 16;
-      document.getElementById('cfg-q9').value = cfg.roomCapacities[9] ?? 16;
 
       document.getElementById('card-order-select').value = cfg.fillOrder;
       document.getElementById('card-rows-select').value = String(cfg.rowsPerCol);
@@ -2003,17 +2101,17 @@
       document.getElementById('room-capacity-range').value = String(capVal);
       document.getElementById('room-capacity-label').textContent = `${capVal} kursi`;
 
-      const signageSize = Math.max(32, Math.min(84, Number(rv.signageFontSize) || 52));
-      rv.signageFontSize = signageSize;
-      const sizeRange = document.getElementById('room-signage-size-range');
-      const sizeLabel = document.getElementById('room-signage-size-label');
-      if (sizeRange) sizeRange.value = String(signageSize);
-      if (sizeLabel) sizeLabel.textContent = `${signageSize}px`;
-
-      const labelsPerPage = [1, 2, 4].includes(Number(rv.labelsPerPage)) ? Number(rv.labelsPerPage) : 2;
+      const labelsPerPage = 1;
       rv.labelsPerPage = labelsPerPage;
       const perPageSelect = document.getElementById('room-per-page-select');
-      if (perPageSelect) perPageSelect.value = String(labelsPerPage);
+      if (perPageSelect) perPageSelect.value = '1';
+
+      const singleLayout = ['full', 'centered', 'compact'].includes(rv.singlePageLayout)
+        ? rv.singlePageLayout
+        : 'full';
+      rv.singlePageLayout = singleLayout;
+      const singleLayoutSelect = document.getElementById('room-single-layout-select');
+      if (singleLayoutSelect) singleLayoutSelect.value = singleLayout;
 
       const posSelect = document.getElementById('room-position-mode');
       if (posSelect) posSelect.value = rv.positionMode || 'free';
@@ -2025,14 +2123,7 @@
       document.getElementById('opt-room-map').checked = rv.showMap !== false;
       document.getElementById('room-map-container').classList.toggle('hidden', rv.showMap === false);
 
-      [7, 8, 9].forEach((g) => {
-        const btn = document.getElementById(`room-grade-btn-${g}`);
-        if (!btn) return;
-        const active = rv.visibleGrades[g] !== false;
-        btn.className = active
-          ? 'px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600'
-          : 'px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-white text-slate-500 border-slate-300';
-      });
+      syncGradeButtonsUi(rv.visibleGrades);
 
       const gModeSel = document.getElementById('seating-grade-mode');
       const currentGradeMode = sv.gradeMode || 'all';
@@ -2081,12 +2172,8 @@
       cfg.printScale = scaleVal;
       applyPaperSize(cfg.paperSize, cfg.printOrientation, false);
 
-      cfg.roomCapacities[7] = Math.max(1, Number(document.getElementById('cfg-q7').value) || 16);
-      cfg.roomCapacities[8] = Math.max(1, Number(document.getElementById('cfg-q8').value) || 16);
-      cfg.roomCapacities[9] = Math.max(1, Number(document.getElementById('cfg-q9').value) || 16);
-
-      document.getElementById('room-capacity-range').value = String(cfg.roomCapacities[9]);
-      document.getElementById('room-capacity-label').textContent = `${cfg.roomCapacities[9]} kursi`;
+      document.getElementById('room-capacity-range').value = String(cfg.roomCapacities[9] ?? 16);
+      document.getElementById('room-capacity-label').textContent = `${cfg.roomCapacities[9] ?? 16} kursi`;
 
       saveState();
       renderAll();
@@ -2464,11 +2551,24 @@
 
     function handleRoomCapacityRange(val) {
       const cap = Math.max(1, Number(val) || 16);
-      document.getElementById('room-capacity-label').textContent = `${cap} kursi`;
-      state.config.roomCapacities = { 7: cap, 8: cap, 9: cap };
-      document.getElementById('cfg-q7').value = cap;
-      document.getElementById('cfg-q8').value = cap;
-      document.getElementById('cfg-q9').value = cap;
+      const lbl = document.getElementById('room-capacity-label');
+      if (lbl) lbl.textContent = `${cap} kursi`;
+
+      // Ikuti jenjang yang aktif dipilih pada tombol Jenjang Tampil; jika semua aktif, terapkan ke semua jenjang
+      const rv = state.config.roomView || createDefaultConfig().roomView;
+      const activeGrades = [7, 8, 9].filter((g) => rv.visibleGrades?.[g] !== false);
+      const targetGrades = activeGrades.length > 0 ? activeGrades : [7, 8, 9];
+
+      targetGrades.forEach((g) => {
+        state.config.roomCapacities[g] = cap;
+      });
+
+      // Hapus override rentang manual agar perubahan kuota langsung tercermin di preview rentang nomor peserta
+      rv.roomMeta = (rv.roomMeta || []).map((m) => ({
+        ...m,
+        ranges: {}
+      }));
+
       saveState();
       renderRoomLabels();
       updateSummary();
@@ -2489,16 +2589,17 @@
     }
 
     function handleLabelsPerPageChange(val) {
-      const count = [1, 2, 4].includes(Number(val)) ? Number(val) : 2;
-      state.config.roomView.labelsPerPage = count;
+      state.config.roomView.labelsPerPage = 1;
+      const perPageSelect = document.getElementById('room-per-page-select');
+      if (perPageSelect) perPageSelect.value = '1';
+      saveState();
+      renderRoomLabels();
+    }
 
-      if (state.config.roomView.positionMode !== 'grid') {
-        state.config.roomView.positionMode = 'grid';
-        const posSelect = document.getElementById('room-position-mode');
-        if (posSelect) posSelect.value = 'grid';
-        showToast(`Beralih ke Mode Grid (${count} label/halaman).`, 'info');
-      }
-
+    function handleSingleRoomLayoutChange(layout) {
+      state.config.roomView.singlePageLayout = ['full', 'centered', 'compact'].includes(layout)
+        ? layout
+        : 'full';
       saveState();
       renderRoomLabels();
     }
@@ -2529,16 +2630,41 @@
     }
 
     function toggleGradeFilter(grade) {
-      const cur = state.config.roomView.visibleGrades[grade] !== false;
-      const activeCount = [7, 8, 9].filter((g) => state.config.roomView.visibleGrades[g] !== false).length;
+      const targetGrade = Number(grade);
+      if (![7, 8, 9].includes(targetGrade)) return;
+
+      state.config.roomView = state.config.roomView || createDefaultConfig().roomView;
+      const prevGrades = state.config.roomView.visibleGrades || {};
+      state.config.roomView.visibleGrades = {
+        7: prevGrades[7] !== false,
+        8: prevGrades[8] !== false,
+        9: prevGrades[9] !== false
+      };
+
+      const vg = state.config.roomView.visibleGrades;
+      const cur = vg[targetGrade] !== false;
+      const activeCount = [7, 8, 9].filter((g) => vg[g] !== false).length;
       if (cur && activeCount === 1) {
         showToast('Minimal satu jenjang harus tetap tampil.', 'error');
+        syncGradeButtonsUi(vg);
         return;
       }
-      state.config.roomView.visibleGrades[grade] = !cur;
-      populateForms();
+
+      vg[targetGrade] = !cur;
+
+      // Sinkronkan slider kuota kursi dengan jenjang pertama yang aktif
+      const nextActiveGrades = [7, 8, 9].filter((g) => vg[g] !== false);
+      const refGrade = nextActiveGrades[0] || 9;
+      const refCap = Math.max(1, Number(state.config.roomCapacities[refGrade]) || 16);
+      const capRange = document.getElementById('room-capacity-range');
+      const capLabel = document.getElementById('room-capacity-label');
+      if (capRange) capRange.value = String(refCap);
+      if (capLabel) capLabel.textContent = `${refCap} kursi`;
+
+      syncGradeButtonsUi(vg);
       saveState();
       renderRoomLabels();
+      updateSummary();
     }
 
     function toggleRoomOption(key, checked) {
@@ -2896,7 +3022,7 @@
             rangeText: '-'
           };
           return `
-            <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5">
+            <div class="room-grade-row-item flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-9 h-9 rounded-lg bg-slate-900 text-white text-base font-black flex items-center justify-center shrink-0">
                   ${gNum}
@@ -3030,7 +3156,7 @@
             data-room-code="${escapeHtml(room.roomCode)}"
             data-sub-key="list"
             style="transform: translate(${listOff.dx}px, ${listOff.dy}px);"
-            class="free-sub-block ${isFree ? 'can-drag-sub' : ''} space-y-2"
+            class="room-grade-rows-wrap free-sub-block ${isFree ? 'can-drag-sub' : ''} space-y-2"
           >
             ${gradeRows}
           </div>
@@ -3156,96 +3282,51 @@
       const showLogo = rv.showLogo !== false;
       const showFooter = rv.showFooter !== false;
       const signageSize = Math.max(32, Math.min(84, Number(rv.signageFontSize) || 52));
-      const labelsPerPage = [1, 2, 4].includes(Number(rv.labelsPerPage)) ? Number(rv.labelsPerPage) : 2;
+      const labelsPerPage = 1;
+      const singlePageLayout = ['full', 'centered', 'compact'].includes(rv.singlePageLayout)
+        ? rv.singlePageLayout
+        : 'full';
       const logoHtml = getLogoMarkup();
       const { schoolName, examTitleRoom, academicYear } = state.config;
       const dims = getPrintableDimensionsMm();
       const signageStyleAttr = `--room-signage-size:${signageSize}px;--print-page-height-px:${dims.effectiveHeightPx}px;`;
       out.style.setProperty('--room-signage-size', `${signageSize}px`);
 
-      if (isFree) {
-        const stageHeight = rooms.reduce((acc, r) => Math.max(acc, (r.y || 20) + 420), 760);
-        const snapClass = rv.snapGrid === false ? 'no-snap-grid' : '';
-
-        out.innerHTML = `
-          <div style="${signageStyleAttr}" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs print-container space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 no-print">
-              <span>
-                Seret bagian <strong>⠿ Geser Label</strong> untuk memindahkan kartu, atau tahan <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-[10px]">Shift</kbd> + seret blok untuk mengatur posisi di dalam kartu.
-              </span>
-              <span class="font-bold text-indigo-700">${rooms.length} Label Ruang &bull; Font ${signageSize}px</span>
-            </div>
-            <div id="free-room-stage" class="free-stage print-scale-stage ${snapClass}" style="min-height:${stageHeight}px;">
-              ${rooms
-                .map((room, idx) => {
-                  const html = renderRoomCardHtml(room, {
-                    index: idx,
-                    total: rooms.length,
-                    isSelected: selected === room.roomCode,
-                    style,
-                    showLogo,
-                    showFooter,
-                    grades: activeGrades,
-                    schoolName,
-                    examTitleRoom,
-                    academicYear,
-                    logoHtml,
-                    isFree: true
-                  });
-                  return `
-                    <div data-room-code="${escapeHtml(room.roomCode)}" style="left:${room.x}px;top:${room.y}px;" class="free-room-item">
-                      ${html}
-                    </div>
-                  `;
-                })
-                .join('')}
-            </div>
-          </div>
-        `;
-        attachFreeStageInteractions();
-        return;
-      }
-
-      const perPage = labelsPerPage;
-      const totalPages = Math.ceil(rooms.length / perPage);
+      // Pratinjau & cetak selalu dipisah per 1 label per halaman agar tidak menumpuk 2 label dalam satu lembar
+      const totalPages = Math.ceil(rooms.length / labelsPerPage);
+      const layoutLabelMap = {
+        full: 'Penuh 1 Halaman',
+        centered: 'Tengah Proporsional',
+        compact: 'Lebar Rapi'
+      };
       let chunksHtml = '';
-      for (let i = 0; i < rooms.length; i += perPage) {
-        const chunk = rooms.slice(i, i + perPage);
-        const pageNum = Math.floor(i / perPage) + 1;
+      for (let i = 0; i < rooms.length; i += labelsPerPage) {
+        const room = rooms[i];
+        const pageNum = Math.floor(i / labelsPerPage) + 1;
         const breakCls = pageNum < totalPages ? 'has-page-break' : '';
-        const gridCls =
-          perPage === 4
-            ? 'grid grid-cols-1 md:grid-cols-2 gap-4'
-            : perPage === 2
-            ? 'grid grid-cols-1 md:grid-cols-2 gap-5'
-            : 'grid grid-cols-1 gap-5';
 
         chunksHtml += `
-          <div style="${signageStyleAttr}" class="room-print-page bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs print-container ${breakCls}">
-            <div class="print-scale-stage h-full flex flex-col">
-              <div class="mb-3 pb-2 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500 no-print">
-                <span>Halaman ${pageNum} dari ${totalPages} &bull; ${chunk.length} / ${perPage} label per halaman</span>
-                <span class="font-semibold text-slate-700">Ukuran Tulisan Ruang: ${signageSize}px</span>
+          <div style="${signageStyleAttr}" class="room-print-page layout-${singlePageLayout} bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs print-container ${breakCls}">
+            <div class="room-single-page-sheet layout-${singlePageLayout} print-scale-stage h-full flex flex-col">
+              <div class="mb-3 pb-2 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 no-print">
+                <span>Halaman ${pageNum} dari ${totalPages} &bull; 1 Label / Halaman (${escapeHtml(layoutLabelMap[singlePageLayout])})</span>
+                <span class="font-semibold text-indigo-700">Jenjang Aktif: Kelas ${activeGrades.join(', ')} &bull; Font ${signageSize}px</span>
               </div>
-              <div class="room-print-grid ${gridCls}">
-                ${chunk
-                  .map((room, idx) =>
-                    renderRoomCardHtml(room, {
-                      index: i + idx,
-                      total: rooms.length,
-                      isSelected: selected === room.roomCode,
-                      style,
-                      showLogo,
-                      showFooter,
-                      grades: activeGrades,
-                      schoolName,
-                      examTitleRoom,
-                      academicYear,
-                      logoHtml,
-                      isFree: false
-                    })
-                  )
-                  .join('')}
+              <div class="room-print-grid grid grid-cols-1 h-full">
+                ${renderRoomCardHtml(room, {
+                  index: i,
+                  total: rooms.length,
+                  isSelected: selected === room.roomCode,
+                  style,
+                  showLogo,
+                  showFooter,
+                  grades: activeGrades,
+                  schoolName,
+                  examTitleRoom,
+                  academicYear,
+                  logoHtml,
+                  isFree
+                })}
               </div>
             </div>
           </div>
@@ -3253,49 +3334,56 @@
       }
 
       out.innerHTML = chunksHtml;
+      if (isFree) {
+        attachFreeStageInteractions();
+      }
     }
 
     function getActiveSeatingGrades() {
       const sv = state.config.seatingView || createDefaultConfig().seatingView;
       const mode = sv.gradeMode || 'all';
+
       if (mode === 'single') {
         const g = [7, 8, 9].includes(Number(sv.singleGrade)) ? Number(sv.singleGrade) : 9;
-        return { mode: 'single', grades: [g], label: `1 Jenjang: Kelas ${g}` };
+        return {
+          mode: 'single',
+          grades: [g],
+          label: `Satu Jenjang: Kelas ${g}`
+        };
       }
+
       if (mode === 'pair') {
         const g1 = [7, 8, 9].includes(Number(sv.pairGrades?.[0])) ? Number(sv.pairGrades[0]) : 7;
         const g2 = [7, 8, 9].includes(Number(sv.pairGrades?.[1])) ? Number(sv.pairGrades[1]) : 8;
-        const uniquePair = g1 === g2 ? [g1] : [g1, g2];
+        const unique = g1 === g2 ? [g1] : [g1, g2];
         return {
           mode: 'pair',
-          grades: uniquePair,
-          label: g1 === g2 ? `Kelas ${g1}` : `Gabungan 2 Jenjang: Kelas ${g1} & ${g2}`
+          grades: unique,
+          label: unique.length === 2 ? `Gabungan 2 Jenjang: Kelas ${g1} & ${g2}` : `Gabungan: Kelas ${g1}`
         };
       }
-      return { mode: 'all', grades: [7, 8, 9], label: 'Semua Jenjang (Kelas 7, 8, 9)' };
+
+      return {
+        mode: 'all',
+        grades: [7, 8, 9],
+        label: 'Semua Jenjang (Kelas 7, 8, 9)'
+      };
     }
 
     function getSeatingRoomList() {
       const gradeInfo = getActiveSeatingGrades();
-      const allowedGrades = new Set(gradeInfo.grades);
+      const allowedSet = new Set(gradeInfo.grades);
       const roomMap = new Map();
 
-      (state.config.roomView?.roomMeta || []).forEach((m) => {
-        const code = normalizeRoomCode(m.code);
-        if (!roomMap.has(code)) {
-          roomMap.set(code, { roomCode: code, students: [] });
-        }
-      });
-
       state.students.forEach((stu) => {
-        const parsed = parseExamCode(stu.examNumber, stu.participantNo, stu.room);
         const g = extractGrade(stu.className);
-        if (!allowedGrades.has(g)) return;
+        if (!allowedSet.has(g)) return;
+        const parsed = parseExamCode(stu.examNumber, stu.participantNo, stu.room);
         const code = parsed.room;
         if (!roomMap.has(code)) {
-          roomMap.set(code, { roomCode: code, students: [] });
+          roomMap.set(code, []);
         }
-        roomMap.get(code).students.push({
+        roomMap.get(code).push({
           ...stu,
           grade: g,
           participantNo: parsed.participantNo,
@@ -3304,111 +3392,24 @@
         });
       });
 
-      const order = state.config.roomView?.roomOrder || [];
-      return Array.from(roomMap.values()).sort((a, b) => {
-        const ia = order.indexOf(a.roomCode);
-        const ib = order.indexOf(b.roomCode);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.roomCode.localeCompare(b.roomCode, undefined, { numeric: true });
-      });
-    }
-
-    function arrangeSeatingSeats(students, cols, fillMode, showEmptySeats, gradeInfo = null) {
-      const safeCols = Math.max(2, Math.min(8, Number(cols) || 4));
-      const mode = fillMode || 'snake_back';
-      const activeMode = gradeInfo?.mode || (state.config.seatingView?.gradeMode || 'all');
-
-      const sortedStudents = [...students].sort((a, b) => {
-        const ta = extractParticipantTailNumber(a);
-        const tb = extractParticipantTailNumber(b);
-        if (ta !== tb) return ta - tb;
-        return String(a.participantNo).localeCompare(String(b.participantNo), undefined, { numeric: true });
+      (state.config.roomView?.roomMeta || []).forEach((m) => {
+        const code = normalizeRoomCode(m.code);
+        if (!roomMap.has(code)) {
+          roomMap.set(code, []);
+        }
       });
 
-      const benches = [];
-      if (activeMode === 'single') {
-        sortedStudents.forEach((stu) => {
-          benches.push({ slots: [stu] });
+      return Array.from(roomMap.entries())
+        .sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }))
+        .map(([roomCode, students]) => {
+          const sorted = [...students].sort((a, b) => {
+            const ta = extractParticipantTailNumber(a);
+            const tb = extractParticipantTailNumber(b);
+            if (ta !== tb) return ta - tb;
+            return String(a.participantNo).localeCompare(String(b.participantNo), undefined, { numeric: true });
+          });
+          return { roomCode, students: sorted };
         });
-      } else if (activeMode === 'pair') {
-        const gA = Number(gradeInfo?.grades?.[0] ?? state.config.seatingView?.pairGrades?.[0] ?? 7);
-        const gB = Number(gradeInfo?.grades?.[1] ?? state.config.seatingView?.pairGrades?.[1] ?? 8);
-        const queueA = sortedStudents.filter((s) => (s.grade || extractGrade(s.className)) === gA);
-        const queueB = sortedStudents.filter((s) => (s.grade || extractGrade(s.className)) === gB);
-        const queueOther = sortedStudents.filter((s) => {
-          const g = s.grade || extractGrade(s.className);
-          return g !== gA && g !== gB;
-        });
-
-        const maxLen = Math.max(queueA.length, queueB.length);
-        for (let i = 0; i < maxLen; i++) {
-          const slots = [];
-          if (i < queueA.length) slots.push(queueA[i]);
-          if (i < queueB.length) slots.push(queueB[i]);
-          if (slots.length > 0) benches.push({ slots });
-        }
-        for (let i = 0; i < queueOther.length; i += 2) {
-          const slots = [queueOther[i]];
-          if (i + 1 < queueOther.length) slots.push(queueOther[i + 1]);
-          benches.push({ slots });
-        }
-      } else {
-        const buckets = [7, 8, 9].map((g) =>
-          sortedStudents.filter((s) => (s.grade || extractGrade(s.className)) === g)
-        );
-        const pointers = [0, 0, 0];
-        const totalCount = sortedStudents.length;
-        let placed = 0;
-
-        while (placed < totalCount) {
-          const slots = [];
-          for (let b = 0; b < buckets.length && slots.length < 2; b++) {
-            if (pointers[b] < buckets[b].length) {
-              slots.push(buckets[b][pointers[b]++]);
-              placed++;
-            }
-          }
-          if (slots.length === 0) break;
-          benches.push({ slots });
-        }
-      }
-
-      if (benches.length === 0) return [];
-
-      const rows = Math.max(1, Math.ceil(benches.length / safeCols));
-      const grid = new Array(rows * safeCols).fill(null);
-
-      if (mode === 'snake_back') {
-        for (let idx = 0; idx < benches.length; idx++) {
-          const c = Math.floor(idx / rows);
-          const posInCol = idx % rows;
-          const r = c % 2 === 1 ? rows - 1 - posInCol : posInCol;
-          if (r < rows && c < safeCols) {
-            grid[r * safeCols + c] = { benchNo: idx + 1, slots: benches[idx].slots };
-          }
-        }
-      } else {
-        for (let idx = 0; idx < benches.length; idx++) {
-          const r = Math.floor(idx / safeCols);
-          const posInRow = idx % safeCols;
-          const c = r % 2 === 1 ? safeCols - 1 - posInRow : posInRow;
-          if (r < rows && c < safeCols) {
-            grid[r * safeCols + c] = { benchNo: idx + 1, slots: benches[idx].slots };
-          }
-        }
-      }
-
-      const result = [];
-      for (let slotIdx = 0; slotIdx < grid.length; slotIdx++) {
-        if (grid[slotIdx]) {
-          result.push(grid[slotIdx]);
-        } else if (showEmptySeats) {
-          result.push({ benchNo: slotIdx + 1, slots: [] });
-        }
-      }
-      return result;
     }
 
     function refreshSeatingRoomFilter(rooms) {
@@ -3416,21 +3417,66 @@
       if (!sel) return;
       const sv = state.config.seatingView || createDefaultConfig().seatingView;
       const cur = sv.selectedRoom || 'ALL';
-
       sel.innerHTML = `<option value="ALL">Semua Ruangan (${rooms.length})</option>`;
       rooms.forEach((r) => {
         const opt = document.createElement('option');
         opt.value = r.roomCode;
-        opt.textContent = `Ruang ${r.roomCode} (${r.students.length} kursi)`;
+        opt.textContent = `Ruang ${r.roomCode} (${r.students.length} peserta)`;
         sel.appendChild(opt);
       });
-
       if (cur !== 'ALL' && !rooms.some((r) => r.roomCode === cur)) {
         sv.selectedRoom = 'ALL';
         sel.value = 'ALL';
       } else {
         sel.value = cur;
       }
+    }
+
+    function arrangeSeatingSeats(students, cols, fillMode, showEmptySeats, gradeInfo) {
+      const benches = [];
+      const isPairMode = gradeInfo?.mode === 'pair' && (gradeInfo?.grades?.length || 0) >= 2;
+
+      if (isPairMode) {
+        const g1 = gradeInfo.grades[0];
+        const g2 = gradeInfo.grades[1];
+        const q1 = students.filter((s) => (s.grade || extractGrade(s.className)) === g1);
+        const q2 = students.filter((s) => (s.grade || extractGrade(s.className)) === g2);
+        const maxLen = Math.max(q1.length, q2.length);
+        for (let i = 0; i < maxLen; i++) {
+          const pairSlots = [];
+          if (q1[i]) pairSlots.push(q1[i]);
+          if (q2[i]) pairSlots.push(q2[i]);
+          benches.push(pairSlots);
+        }
+      } else {
+        students.forEach((stu) => {
+          benches.push([stu]);
+        });
+      }
+
+      const safeCols = Math.max(2, cols);
+      const totalRows = Math.max(1, Math.ceil(benches.length / safeCols));
+      const gridCells = new Array(totalRows * safeCols).fill(null);
+
+      benches.forEach((slots, idx) => {
+        const r = Math.floor(idx / safeCols);
+        const cInRow = idx % safeCols;
+        const c = fillMode === 'snake_right' && r % 2 === 1 ? safeCols - 1 - cInRow : cInRow;
+        const targetIdx = r * safeCols + c;
+        gridCells[targetIdx] = slots;
+      });
+
+      const result = [];
+      for (let i = 0; i < gridCells.length; i++) {
+        const slots = gridCells[i];
+        if (slots && slots.length > 0) {
+          result.push({ benchNo: i + 1, slots });
+        } else if (showEmptySeats) {
+          result.push({ benchNo: i + 1, slots: [] });
+        }
+      }
+
+      return result;
     }
 
     function buildSeatingSheetsHtml(rooms, gradeInfo, isPreview = false) {
