@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Generator Kartu Nomor Bangku &amp; Label Ruang Ujian</title>
 
-  <!-- Font Inter -->
+  <!-- Font Google (Inter, Plus Jakarta Sans, Montserrat, Roboto Slab) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Slab:wght@500;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -24,7 +24,7 @@
     };
   </script>
 
-  <!-- SheetJS (XLSX) dengan fallback aman jika gagal dimuat -->
+  <!-- SheetJS (XLSX) untuk impor/ekspor spreadsheet -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 
   <style>
@@ -39,6 +39,8 @@
       --accent: #4f46e5;
       --accent-hover: #4338ca;
       --accent-soft: #eef2ff;
+      --desk-card-min-h: 118px;
+      --desk-grid-gap: 12px;
     }
 
     * {
@@ -65,7 +67,8 @@
       overflow: hidden;
       break-inside: avoid;
       page-break-inside: avoid;
-      min-height: 118px;
+      min-height: var(--desk-card-min-h, 118px);
+      font-family: var(--desk-font-family, 'Inter', system-ui, -apple-system, sans-serif);
     }
 
     .desk-card-header {
@@ -74,6 +77,30 @@
       text-align: center;
       line-height: 1.2;
       background-color: var(--bg-surface);
+    }
+
+    .desk-card-school {
+      font-size: var(--desk-header-size, 10px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .desk-card-title {
+      font-size: calc(var(--desk-header-size, 10px) * 0.9);
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .desk-card-year {
+      font-size: calc(var(--desk-header-size, 10px) * 0.85);
+      font-weight: 600;
+      text-transform: uppercase;
+      line-height: 1.2;
+      margin-top: 1px;
     }
 
     .desk-card-body {
@@ -87,6 +114,40 @@
       background-color: var(--bg-surface);
     }
 
+    .desk-card-code {
+      font-size: var(--desk-code-size, 13px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .desk-card-name {
+      font-size: var(--desk-body-size, 11px);
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .desk-card-class {
+      font-size: calc(var(--desk-body-size, 11px) * 0.92);
+      font-weight: 600;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .desk-block-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--desk-grid-gap, 12px);
+    }
+
+    @media (max-width: 639px) {
+      .desk-block-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     /* Label nomor ruang peserta modern (tanpa elemen <table>) */
     .room-card {
       position: relative;
@@ -98,6 +159,7 @@
       break-inside: avoid;
       page-break-inside: avoid;
       transition: box-shadow 0.18s ease, border-color 0.18s ease;
+      font-family: var(--room-font-family, 'Inter', system-ui, -apple-system, sans-serif);
     }
 
     .room-card.is-selected {
@@ -142,7 +204,7 @@
     }
 
     .room-hero-kicker {
-      font-size: 11px;
+      font-size: var(--room-kicker-size, 11px);
       font-weight: 900;
       letter-spacing: 0.18em;
       text-transform: uppercase;
@@ -151,7 +213,7 @@
     }
 
     .room-hero-number {
-      font-size: var(--room-signage-size, 48px);
+      font-size: var(--room-signage-size, 52px);
       font-weight: 900;
       letter-spacing: -0.03em;
       line-height: 0.98;
@@ -159,10 +221,96 @@
     }
 
     .room-footer-code {
-      font-size: calc(var(--room-signage-size, 48px) * 0.42);
+      font-size: var(--room-footer-code-size, 22px);
       font-weight: 900;
       line-height: 1;
       letter-spacing: -0.02em;
+    }
+
+    .room-logo-box {
+      width: var(--room-logo-size, 56px);
+      height: var(--room-logo-size, 56px);
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background-color: #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .room-school-title {
+      font-size: var(--room-school-size, 14px);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .room-exam-title {
+      font-size: var(--room-exam-size, 11px);
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #4338ca;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .room-year-title {
+      font-size: var(--room-year-size, 10px);
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #64748b;
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+
+    .room-grade-badge {
+      width: calc(var(--room-grade-size, 14px) * 2.25);
+      height: calc(var(--room-grade-size, 14px) * 2.25);
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 10px;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: calc(var(--room-grade-size, 14px) * 1.1);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .room-grade-label {
+      font-size: var(--room-grade-size, 14px);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .room-grade-count {
+      font-size: calc(var(--room-grade-size, 14px) * 0.82);
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.25;
+    }
+
+    .room-range-value {
+      font-size: var(--room-range-size, 14px);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+      text-align: right;
+    }
+
+    .room-note-text {
+      font-size: var(--room-note-size, 12px);
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.3;
+      text-align: right;
     }
 
     /* Kanvas penataan posisi bebas */
@@ -251,6 +399,31 @@
         padding: 0 !important;
         box-shadow: none !important;
         border: none !important;
+      }
+
+      .desk-page-block {
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        height: var(--print-page-height, 281mm);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      .desk-block-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: var(--desk-print-gap, 8px) !important;
+        flex: 1;
+        align-content: stretch;
+      }
+
+      .desk-card {
+        min-height: 0 !important;
+        height: 100% !important;
       }
 
       .free-stage {
@@ -446,18 +619,101 @@
 
           <div>
             <label for="card-rows-select" class="block text-xs font-semibold text-slate-600 mb-1">
-              Baris per Kolom / Blok
+              Baris per Kolom / Blok (1 Halaman)
             </label>
             <select
               id="card-rows-select"
               onchange="setCardRowsPerCol(Number(this.value))"
               class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="3">3 Baris (12 kartu/blok)</option>
-              <option value="4">4 Baris (16 kartu/blok)</option>
-              <option value="5">5 Baris (20 kartu/blok)</option>
-              <option value="6">6 Baris (24 kartu/blok)</option>
+              <option value="3">3 Baris (12 kartu/halaman)</option>
+              <option value="4">4 Baris (16 kartu/halaman)</option>
+              <option value="5">5 Baris (20 kartu/halaman)</option>
+              <option value="6">6 Baris (24 kartu/halaman)</option>
+              <option value="7">7 Baris (28 kartu/halaman)</option>
+              <option value="8">8 Baris (32 kartu/halaman)</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Baris Kontrol Jenis & Ukuran Font Kartu Bangku -->
+        <div class="w-full pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div>
+            <label for="card-font-family-select" class="block text-xs font-semibold text-slate-600 mb-1">
+              Jenis Font Kartu
+            </label>
+            <select
+              id="card-font-family-select"
+              onchange="handleCardFontFamilyChange(this.value)"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="inter">Inter (Modern Sans)</option>
+              <option value="jakarta">Plus Jakarta Sans</option>
+              <option value="montserrat">Montserrat (Tegas)</option>
+              <option value="slab">Roboto Slab (Serif)</option>
+              <option value="system">System Sans</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+              <label for="card-header-size-range">Ukuran Kop / Judul</label>
+              <span id="card-header-size-label" class="font-bold text-indigo-700">10px</span>
+            </div>
+            <input
+              id="card-header-size-range"
+              type="range"
+              min="8"
+              max="16"
+              step="1"
+              value="10"
+              oninput="handleCardFontSize('headerFontSize', this.value)"
+              class="w-full accent-indigo-600 cursor-pointer"
+            />
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+              <label for="card-code-size-range">Ukuran No. Peserta/Ruang</label>
+              <span id="card-code-size-label" class="font-bold text-indigo-700">13px</span>
+            </div>
+            <input
+              id="card-code-size-range"
+              type="range"
+              min="10"
+              max="22"
+              step="1"
+              value="13"
+              oninput="handleCardFontSize('codeFontSize', this.value)"
+              class="w-full accent-indigo-600 cursor-pointer"
+            />
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-700 mb-1">
+              <label for="card-body-size-range">Ukuran Nama &amp; Kelas</label>
+              <span id="card-body-size-label" class="font-bold text-indigo-700">11px</span>
+            </div>
+            <input
+              id="card-body-size-range"
+              type="range"
+              min="8"
+              max="18"
+              step="1"
+              value="11"
+              oninput="handleCardFontSize('bodyFontSize', this.value)"
+              class="w-full accent-indigo-600 cursor-pointer"
+            />
+          </div>
+
+          <div class="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onclick="resetCardTypography()"
+              class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer"
+            >
+              Reset Font Kartu
+            </button>
           </div>
         </div>
 
@@ -572,6 +828,50 @@
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+            <div>
+              <label for="room-position-mode" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Mode Penempatan Label
+              </label>
+              <select
+                id="room-position-mode"
+                onchange="handleRoomPositionModeChange(this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              >
+                <option value="free">Posisi Bebas (Drag &amp; Drop)</option>
+                <option value="grid">Grid Terstruktur per Halaman</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="room-style-select" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Gaya Tampilan Kartu Ruang
+              </label>
+              <select
+                id="room-style-select"
+                onchange="handleRoomStyleChange(this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              >
+                <option value="split">Split Header + Badge Ruang</option>
+                <option value="minimal">Minimalist Accent</option>
+                <option value="badgegrid">Badge Grid Highlight</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="room-focus-select" class="block text-[11px] font-bold text-slate-700 mb-1">
+                Fokus Ruang Tertentu
+              </label>
+              <select
+                id="room-focus-select"
+                onchange="handleRoomFocusChange(this.value)"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
+              >
+                <option value="ALL">Semua Ruang</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-slate-700">Jenjang Tampil:</span>
               <div class="flex items-center gap-1">
@@ -587,13 +887,180 @@
               </label>
               <select
                 id="room-per-page-select"
-                onchange="renderRoomLabels()"
+                onchange="handleLabelsPerPageChange(this.value)"
                 class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
               >
                 <option value="2">2 Label / Halaman</option>
                 <option value="1">1 Label / Halaman</option>
                 <option value="4">4 Label / Halaman (2x2)</option>
               </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris Kontrol Tipografi Semua Komponen & Ukuran Logo Label Ruang -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wide text-slate-800">
+                Tipografi Semua Komponen &amp; Ukuran Logo Label Ruang
+              </h3>
+              <p class="text-[11px] text-slate-500">
+                Atur jenis huruf dan ukuran tiap elemen pada kartu label ruang secara terpisah.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="resetRoomTypographyAndLogo()"
+              class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition cursor-pointer"
+            >
+              Reset Font &amp; Logo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Jenis Font Seluruh Komponen -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <label for="room-font-family-select" class="block text-[11px] font-bold text-slate-700">
+                Jenis Font (Semua Komponen)
+              </label>
+              <select
+                id="room-font-family-select"
+                onchange="handleRoomFontFamilyChange(this.value)"
+                class="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-800"
+              >
+                <option value="inter">Inter (Modern Sans)</option>
+                <option value="jakarta">Plus Jakarta Sans</option>
+                <option value="montserrat">Montserrat (Tegas &amp; Geometris)</option>
+                <option value="slab">Roboto Slab (Serif Tegas)</option>
+                <option value="system">System Sans</option>
+              </select>
+            </div>
+
+            <!-- Ukuran Logo -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-logo-size-range" class="text-[11px] font-bold text-slate-700">Ukuran Logo</label>
+                <span id="room-logo-size-label" class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">56px</span>
+              </div>
+              <input
+                id="room-logo-size-range"
+                type="range"
+                min="28"
+                max="110"
+                step="2"
+                value="56"
+                oninput="handleRoomComponentStyle('logoSize', this.value)"
+                class="w-full accent-indigo-600 cursor-pointer"
+              />
+            </div>
+
+            <!-- Ukuran Nama Sekolah -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-school-size-range" class="text-[11px] font-bold text-slate-700">Nama Sekolah</label>
+                <span id="room-school-size-label" class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">14px</span>
+              </div>
+              <input
+                id="room-school-size-range"
+                type="range"
+                min="10"
+                max="26"
+                step="1"
+                value="14"
+                oninput="handleRoomComponentStyle('schoolFontSize', this.value)"
+                class="w-full accent-slate-800 cursor-pointer"
+              />
+            </div>
+
+            <!-- Ukuran Judul Asesmen -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-exam-size-range" class="text-[11px] font-bold text-slate-700">Judul Kegiatan</label>
+                <span id="room-exam-size-label" class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">11px</span>
+              </div>
+              <input
+                id="room-exam-size-range"
+                type="range"
+                min="9"
+                max="20"
+                step="1"
+                value="11"
+                oninput="handleRoomComponentStyle('examFontSize', this.value)"
+                class="w-full accent-slate-800 cursor-pointer"
+              />
+            </div>
+
+            <!-- Ukuran Tahun Ajaran -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-year-size-range" class="text-[11px] font-bold text-slate-700">Tahun Ajaran</label>
+                <span id="room-year-size-label" class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">10px</span>
+              </div>
+              <input
+                id="room-year-size-range"
+                type="range"
+                min="8"
+                max="18"
+                step="1"
+                value="10"
+                oninput="handleRoomComponentStyle('yearFontSize', this.value)"
+                class="w-full accent-slate-800 cursor-pointer"
+              />
+            </div>
+
+            <!-- Ukuran Label Kelas / Jenjang -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-grade-size-range" class="text-[11px] font-bold text-slate-700">Komponen Kelas</label>
+                <span id="room-grade-size-label" class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">14px</span>
+              </div>
+              <input
+                id="room-grade-size-range"
+                type="range"
+                min="10"
+                max="24"
+                step="1"
+                value="14"
+                oninput="handleRoomComponentStyle('gradeFontSize', this.value)"
+                class="w-full accent-slate-800 cursor-pointer"
+              />
+            </div>
+
+            <!-- Ukuran Rentang Nomor Peserta -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-range-size-range" class="text-[11px] font-bold text-slate-700">Rentang No. Peserta</label>
+                <span id="room-range-size-label" class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">14px</span>
+              </div>
+              <input
+                id="room-range-size-range"
+                type="range"
+                min="10"
+                max="24"
+                step="1"
+                value="14"
+                oninput="handleRoomComponentStyle('rangeFontSize', this.value)"
+                class="w-full accent-slate-800 cursor-pointer"
+              />
+            </div>
+
+            <!-- Ukuran Catatan & Kode Footer -->
+            <div class="bg-white border border-slate-200 rounded-lg p-2.5 space-y-1">
+              <div class="flex items-center justify-between">
+                <label for="room-note-size-range" class="text-[11px] font-bold text-slate-700">Catatan &amp; Footer</label>
+                <span id="room-note-size-label" class="px-1.5 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">12px</span>
+              </div>
+              <input
+                id="room-note-size-range"
+                type="range"
+                min="9"
+                max="22"
+                step="1"
+                value="12"
+                oninput="handleRoomComponentStyle('noteFontSize', this.value)"
+                class="w-full accent-slate-800 cursor-pointer"
+              />
             </div>
           </div>
         </div>
@@ -820,6 +1287,18 @@
               </select>
             </div>
           </div>
+
+          <div>
+            <label for="cfg-orientation" class="block text-xs font-semibold text-slate-700 mb-1">Orientasi Halaman Cetak</label>
+            <select
+              id="cfg-orientation"
+              onchange="setPrintOrientation(this.value)"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+              <option value="portrait">Portrait (Tegak)</option>
+              <option value="landscape">Landscape (Mendatar)</option>
+            </select>
+          </div>
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
@@ -898,7 +1377,7 @@
      * KONFIGURASI, MODEL DATA & UTILITAS UTAMA
      * =========================================================================
      */
-    const STORAGE_KEY = 'exam_card_room_clean_v3';
+    const STORAGE_KEY = 'exam_card_room_clean_v4';
 
     const DEFAULT_LOGO_SVG = `
       <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -921,14 +1400,27 @@
         academicYear: 'TAHUN AJARAN 2026/2027',
         schoolCode: '01',
         fillOrder: 'column', // 'column' | 'row'
-        rowsPerCol: 3,
+        rowsPerCol: 4,
+        cardFontFamily: 'inter', // 'inter' | 'jakarta' | 'montserrat' | 'slab' | 'system'
+        cardHeaderFontSize: 10,
+        cardCodeFontSize: 13,
+        cardBodyFontSize: 11,
         paperSize: 'A4', // 'A4' | 'F4'
+        orientation: 'portrait', // 'portrait' | 'landscape'
         roomCapacities: { 7: 16, 8: 16, 9: 16 },
         customLogoUrl: '',
         roomView: {
           positionMode: 'free', // 'free' | 'grid'
           snapGrid: true,
           style: 'split', // 'split' | 'minimal' | 'badgegrid'
+          fontFamily: 'inter', // 'inter' | 'jakarta' | 'montserrat' | 'slab' | 'system'
+          logoSize: 56,
+          schoolFontSize: 14,
+          examFontSize: 11,
+          yearFontSize: 10,
+          gradeFontSize: 14,
+          rangeFontSize: 14,
+          noteFontSize: 12,
           signageFontSize: 52,
           labelsPerPage: 2,
           selectedRoom: 'ALL',
@@ -936,7 +1428,7 @@
           showLogo: true,
           showFooter: true,
           showMap: true,
-          roomMeta: [], // { code, note, ranges: {7,8,9}, x, y, offsets: { header:{dx,dy}, list:{dx,dy}, footer:{dx,dy} } }
+          roomMeta: [],
           roomOrder: []
         }
       };
@@ -956,11 +1448,6 @@
       return /^\d+$/.test(cleaned) ? cleaned.padStart(2, '0') : cleaned.toUpperCase();
     }
 
-    /**
-     * Mengurai format "NO_PESERTA / NO_RUANG".
-     * Bagian sebelum "/" => nomor peserta (contoh: "9-01-002").
-     * Bagian setelah "/" => nomor ruang (contoh: "01").
-     */
     function parseExamCode(combinedRaw, fallbackParticipant = '', fallbackRoom = '01') {
       const combinedStr = String(combinedRaw || '').trim();
       let participantNo = String(fallbackParticipant || '').trim();
@@ -1174,6 +1661,53 @@
       showToast('Kembali menggunakan logo bawaan.', 'info');
     }
 
+    function getFontFamilyCss(key) {
+      const map = {
+        inter: `'Inter', system-ui, -apple-system, sans-serif`,
+        jakarta: `'Plus Jakarta Sans', 'Inter', system-ui, sans-serif`,
+        montserrat: `'Montserrat', 'Inter', system-ui, sans-serif`,
+        slab: `'Roboto Slab', Georgia, serif`,
+        system: `system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`
+      };
+      return map[key] || map.inter;
+    }
+
+    function getRoomTypographyCssVars() {
+      const rv = state.config.roomView || {};
+      const logoSize = Math.max(28, Math.min(110, Number(rv.logoSize) || 56));
+      const schoolFontSize = Math.max(10, Math.min(26, Number(rv.schoolFontSize) || 14));
+      const examFontSize = Math.max(9, Math.min(20, Number(rv.examFontSize) || 11));
+      const yearFontSize = Math.max(8, Math.min(18, Number(rv.yearFontSize) || 10));
+      const gradeFontSize = Math.max(10, Math.min(24, Number(rv.gradeFontSize) || 14));
+      const rangeFontSize = Math.max(10, Math.min(24, Number(rv.rangeFontSize) || 14));
+      const noteFontSize = Math.max(9, Math.min(22, Number(rv.noteFontSize) || 12));
+      const signageFontSize = Math.max(32, Math.min(84, Number(rv.signageFontSize) || 52));
+      const footerCodeSize = Math.max(14, Math.min(36, Math.round(noteFontSize * 1.65)));
+      const kickerSize = Math.max(9, Math.min(16, Math.round(signageFontSize * 0.21)));
+
+      return {
+        '--room-font-family': getFontFamilyCss(rv.fontFamily || 'inter'),
+        '--room-logo-size': `${logoSize}px`,
+        '--room-school-size': `${schoolFontSize}px`,
+        '--room-exam-size': `${examFontSize}px`,
+        '--room-year-size': `${yearFontSize}px`,
+        '--room-grade-size': `${gradeFontSize}px`,
+        '--room-range-size': `${rangeFontSize}px`,
+        '--room-note-size': `${noteFontSize}px`,
+        '--room-footer-code-size': `${footerCodeSize}px`,
+        '--room-kicker-size': `${kickerSize}px`,
+        '--room-signage-size': `${signageFontSize}px`
+      };
+    }
+
+    function applyRoomTypographyVarsToElement(el) {
+      if (!el) return;
+      const vars = getRoomTypographyCssVars();
+      Object.entries(vars).forEach(([prop, val]) => {
+        el.style.setProperty(prop, val);
+      });
+    }
+
     /**
      * =========================================================================
      * NAVIGASI TAB & SINKRONISASI FORM
@@ -1202,70 +1736,50 @@
       renderAll();
     }
 
-    function populateForms() {
-      const cfg = state.config;
-      const rv = cfg.roomView;
-
-      document.getElementById('cfg-school').value = cfg.schoolName;
-      document.getElementById('cfg-title-card').value = cfg.examTitleCard;
-      document.getElementById('cfg-title-room').value = cfg.examTitleRoom;
-      document.getElementById('cfg-year').value = cfg.academicYear;
-      document.getElementById('cfg-q7').value = cfg.roomCapacities[7] ?? 16;
-      document.getElementById('cfg-q8').value = cfg.roomCapacities[8] ?? 16;
-      document.getElementById('cfg-q9').value = cfg.roomCapacities[9] ?? 16;
-
-      document.getElementById('card-order-select').value = cfg.fillOrder;
-      document.getElementById('card-rows-select').value = String(cfg.rowsPerCol);
-      applyPaperSize(cfg.paperSize || 'A4', false);
-
-      const capVal = cfg.roomCapacities[9] ?? 16;
-      document.getElementById('room-capacity-range').value = String(capVal);
-      document.getElementById('room-capacity-label').textContent = `${capVal} kursi`;
-
-      const signageSize = Math.max(32, Math.min(84, Number(rv.signageFontSize) || 52));
-      rv.signageFontSize = signageSize;
-      const sizeRange = document.getElementById('room-signage-size-range');
-      const sizeLabel = document.getElementById('room-signage-size-label');
-      if (sizeRange) sizeRange.value = String(signageSize);
-      if (sizeLabel) sizeLabel.textContent = `${signageSize}px`;
-
-      const labelsPerPage = [1, 2, 4].includes(Number(rv.labelsPerPage)) ? Number(rv.labelsPerPage) : 2;
-      rv.labelsPerPage = labelsPerPage;
-      const perPageSelect = document.getElementById('room-per-page-select');
-      if (perPageSelect) perPageSelect.value = String(labelsPerPage);
-
-      const posSelect = document.getElementById('room-position-mode');
-      if (posSelect) posSelect.value = rv.positionMode || 'free';
-      const styleSelect = document.getElementById('room-style-select');
-      if (styleSelect) styleSelect.value = rv.style || 'split';
-      document.getElementById('opt-room-logo').checked = rv.showLogo !== false;
-      document.getElementById('opt-room-footer').checked = rv.showFooter !== false;
-      document.getElementById('opt-room-snap').checked = rv.snapGrid !== false;
-      document.getElementById('opt-room-map').checked = rv.showMap !== false;
-      document.getElementById('room-map-container').classList.toggle('hidden', rv.showMap === false);
-
-      [7, 8, 9].forEach((g) => {
-        const btn = document.getElementById(`room-grade-btn-${g}`);
-        if (!btn) return;
-        const active = rv.visibleGrades[g] !== false;
-        btn.className = active
-          ? 'px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600'
-          : 'px-2.5 py-1 rounded-md text-xs font-bold border transition cursor-pointer bg-white text-slate-500 border-slate-300';
-      });
+    function safeSetText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
     }
 
-    function syncSettingsFromForm() {
-      const cfg = state.config;
-      cfg.schoolName = document.getElementById('cfg-school').value.trim().toUpperCase() || createDefaultConfig().schoolName;
-      cfg.examTitleCard = document.getElementById('cfg-title-card').value.trim().toUpperCase() || createDefaultConfig().examTitleCard;
-      cfg.examTitleRoom = document.getElementById('cfg-title-room').value.trim().toUpperCase() || createDefaultConfig().examTitleRoom;
-      cfg.academicYear = document.getElementById('cfg-year').value.trim().toUpperCase() || createDefaultConfig().academicYear;
+    function safeSetValue(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
 
-      const paperSel = document.getElementById('cfg-paper-size');
-      if (paperSel) {
-        cfg.paperSize = paperSel.value === 'F4' ? 'F4' : 'A4';
-        applyPaperSize(cfg.paperSize, false);
-      }
+    function safeSetChecked(id, checked) {
+      const el = document.getElementById(id);
+      if (el) el.checked = Boolean(checked);
+    }
+
+    function populateForms() {
+      const cfg = state.config || createDefaultConfig();
+      const rv = cfg.roomView || createDefaultConfig().roomView;
+
+      safeSetValue('cfg-school', cfg.schoolName);
+      safeSetValue('cfg-title-card', cfg.examTitleCard);
+      safeSetValue('cfg-title-room', cfg.examTitleRoom);
+      safeSetValue('cfg-year', cfg.academicYear);
+      safeSetValue('cfg-q7', cfg.roomCapacities?.[7] ?? 16);
+      safeSetValue('cfg-q8', cfg.roomCapacities?.[8] ?? 16);
+      safeSetValue('cfg-q9', cfg.roomCapacities?.[9] ?? 16);
+
+      safeSetValue('card-order-select', cfg.fillOrder || 'column');
+      safeSetValue('card-rows-select', String(cfg.rowsPerCol || 4));
+      safeSetValue('card-font-family-select', cfg.cardFontFamily || 'inter');
+
+      const cardFontSpecs = [
+        { key: 'cardHeaderFontSize', inputId: 'card-header-size-range', labelId: 'card-header-size-label', min: 8, max: 16, def: 10 },
+        { key: 'cardCodeFontSize', inputId: 'card-code-size-range', labelId: 'card-code-size-label', min: 10, max: 22, def: 13 },
+        { key: 'cardBodyFontSize', inputId: 'card-body-size-range', labelId: 'card-body-size-label', min: 8, max: 18, def: 11 }
+      ];
+      cardFontSpecs.forEach((spec) => {
+        const val = Math.max(spec.min, Math.min(spec.max, Number(cfg[spec.key]) || spec.def));
+        cfg[spec.key] = val;
+        safeSetValue(spec.inputId, String(val));
+        safeSetText(spec.labelId, `${val}px`);
+      });
+
+      applyPaperAndOrientation(cfg.paperSize || 'A4', cfg.orientation || 'portrait', false);
       cfg.roomCapacities[7] = Math.max(1, Number(document.getElementById('cfg-q7').value) || 16);
       cfg.roomCapacities[8] = Math.max(1, Number(document.getElementById('cfg-q8').value) || 16);
       cfg.roomCapacities[9] = Math.max(1, Number(document.getElementById('cfg-q9').value) || 16);
@@ -1278,50 +1792,74 @@
     }
 
     function applyPaperSize(size, notify = false) {
-      const norm = size === 'F4' ? 'F4' : 'A4';
-      state.config.paperSize = norm;
+      applyPaperAndOrientation(size, state.config.orientation || 'portrait', notify);
+    }
+
+    function applyPaperAndOrientation(size, orientation, notify = false) {
+      const normSize = size === 'F4' ? 'F4' : 'A4';
+      const normOrient = orientation === 'landscape' ? 'landscape' : 'portrait';
+
+      state.config.paperSize = normSize;
+      state.config.orientation = normOrient;
+
+      // Dimensi dasar kertas: A4 = 210mm x 297mm, F4 = 215mm x 330mm
+      const baseShortMm = normSize === 'F4' ? 215 : 210;
+      const baseLongMm = normSize === 'F4' ? 330 : 297;
+      const pageWidthMm = normOrient === 'landscape' ? baseLongMm : baseShortMm;
+      const pageHeightMm = normOrient === 'landscape' ? baseShortMm : baseLongMm;
 
       const styleEl = document.getElementById('print-page-style');
       if (styleEl) {
-        // A4: 210mm x 297mm; F4 (Folio Indonesia): 215mm x 330mm
-        const pageSpec = norm === 'F4' ? '215mm 330mm portrait' : 'A4 portrait';
         styleEl.textContent = `
           @page {
-            size: ${pageSpec};
+            size: ${pageWidthMm}mm ${pageHeightMm}mm ${normOrient};
             margin: 8mm;
           }
         `;
       }
 
-      const cfgSel = document.getElementById('cfg-paper-size');
-      if (cfgSel && cfgSel.value !== norm) cfgSel.value = norm;
+      // Margin cetak 8mm di atas dan bawah (total 16mm)
+      const printableHeightMm = Math.max(120, pageHeightMm - 16);
+      document.documentElement.style.setProperty('--print-page-height', `${printableHeightMm}mm`);
+
+      safeSetValue('cfg-paper-size', normSize);
+      safeSetValue('cfg-orientation', normOrient);
 
       const btnA4 = document.getElementById('btn-paper-A4');
       const btnF4 = document.getElementById('btn-paper-F4');
       if (btnA4 && btnF4) {
         btnA4.className =
-          norm === 'A4'
+          normSize === 'A4'
             ? 'px-2.5 py-1.5 rounded-md transition cursor-pointer bg-indigo-600 text-white'
             : 'px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white';
         btnF4.className =
-          norm === 'F4'
+          normSize === 'F4'
             ? 'px-2.5 py-1.5 rounded-md transition cursor-pointer bg-indigo-600 text-white'
             : 'px-2.5 py-1.5 rounded-md transition cursor-pointer text-slate-300 hover:text-white';
       }
 
       if (notify) {
-        const label = norm === 'F4' ? 'F4 (215 × 330 mm)' : 'A4 (210 × 297 mm)';
-        showToast(`Ukuran kertas cetak diatur ke ${label}.`, 'info');
+        const sizeLabel = normSize === 'F4' ? 'F4 (215 × 330 mm)' : 'A4 (210 × 297 mm)';
+        const orientLabel = normOrient === 'landscape' ? 'Landscape (Mendatar)' : 'Portrait (Tegak)';
+        showToast(`Pengaturan cetak: ${sizeLabel} • ${orientLabel}.`, 'info');
       }
     }
 
     function setPaperSize(size) {
-      applyPaperSize(size, true);
+      applyPaperAndOrientation(size, state.config.orientation || 'portrait', true);
       saveState();
+      renderDeskCards();
+    }
+
+    function setPrintOrientation(orientation) {
+      applyPaperAndOrientation(state.config.paperSize || 'A4', orientation, true);
+      saveState();
+      renderDeskCards();
     }
 
     function printWithPaper() {
-      applyPaperSize(state.config.paperSize || 'A4', false);
+      applyPaperAndOrientation(state.config.paperSize || 'A4', state.config.orientation || 'portrait', false);
+      renderDeskCards();
       window.print();
     }
 
@@ -1333,6 +1871,12 @@
       showToast('Pengaturan dikembalikan ke bawaan.', 'info');
     }
 
+    function applyCapacityPreset(cap) {
+      const rangeEl = document.getElementById('room-capacity-range');
+      if (rangeEl) rangeEl.value = String(cap);
+      handleRoomCapacityRange(cap);
+    }
+
     /**
      * =========================================================================
      * PENYUSUNAN OTOMATIS NOMOR PESERTA & NOMOR RUANG (NO_PESERTA / NO_RUANG)
@@ -1342,7 +1886,6 @@
       const schoolCode = (state.config.schoolCode || '01').padStart(2, '0');
       const caps = state.config.roomCapacities;
 
-      // Pertahankan koordinat bebas bila ada, hapus override rentang manual
       const prevCoords = {};
       (state.config.roomView.roomMeta || []).forEach((m) => {
         prevCoords[normalizeRoomCode(m.code)] = { x: m.x, y: m.y, offsets: m.offsets };
@@ -1386,7 +1929,7 @@
 
     /**
      * =========================================================================
-     * TAB 1: KARTU NOMOR BANGKU (GRID 4 KOLOM)
+     * TAB 1: KARTU NOMOR BANGKU (GRID 4 KOLOM, 1 BLOK = 1 HALAMAN CETAK)
      * =========================================================================
      */
     function setCardFillOrder(order) {
@@ -1397,9 +1940,66 @@
     }
 
     function setCardRowsPerCol(rows) {
-      state.config.rowsPerCol = Math.max(1, Math.min(8, Number(rows) || 3));
+      state.config.rowsPerCol = Math.max(1, Math.min(8, Number(rows) || 4));
       saveState();
       renderDeskCards();
+    }
+
+    function getDeskTypographyCssVars() {
+      const cfg = state.config || createDefaultConfig();
+      const headerSize = Math.max(8, Math.min(16, Number(cfg.cardHeaderFontSize) || 10));
+      const codeSize = Math.max(10, Math.min(22, Number(cfg.cardCodeFontSize) || 13));
+      const bodySize = Math.max(8, Math.min(18, Number(cfg.cardBodyFontSize) || 11));
+      return {
+        '--desk-font-family': getFontFamilyCss(cfg.cardFontFamily || 'inter'),
+        '--desk-header-size': `${headerSize}px`,
+        '--desk-code-size': `${codeSize}px`,
+        '--desk-body-size': `${bodySize}px`
+      };
+    }
+
+    function applyDeskTypographyVarsToElement(el) {
+      if (!el) return;
+      Object.entries(getDeskTypographyCssVars()).forEach(([k, v]) => {
+        el.style.setProperty(k, v);
+      });
+    }
+
+    function handleCardFontFamilyChange(fontKey) {
+      const valid = ['inter', 'jakarta', 'montserrat', 'slab', 'system'];
+      state.config.cardFontFamily = valid.includes(fontKey) ? fontKey : 'inter';
+      saveState();
+      applyDeskTypographyVarsToElement(document.getElementById('desk-cards-output'));
+      renderDeskCards();
+    }
+
+    function handleCardFontSize(propKey, rawVal) {
+      const map = {
+        headerFontSize: { cfgKey: 'cardHeaderFontSize', min: 8, max: 16, def: 10, labelId: 'card-header-size-label' },
+        codeFontSize: { cfgKey: 'cardCodeFontSize', min: 10, max: 22, def: 13, labelId: 'card-code-size-label' },
+        bodyFontSize: { cfgKey: 'cardBodyFontSize', min: 8, max: 18, def: 11, labelId: 'card-body-size-label' }
+      };
+      const spec = map[propKey];
+      if (!spec) return;
+      const val = Math.max(spec.min, Math.min(spec.max, Number(rawVal) || spec.def));
+      state.config[spec.cfgKey] = val;
+      safeSetText(spec.labelId, `${val}px`);
+      saveState();
+      applyDeskTypographyVarsToElement(document.getElementById('desk-cards-output'));
+      renderDeskCards();
+    }
+
+    function resetCardTypography() {
+      const defCfg = createDefaultConfig();
+      state.config.cardFontFamily = defCfg.cardFontFamily;
+      state.config.cardHeaderFontSize = defCfg.cardHeaderFontSize;
+      state.config.cardCodeFontSize = defCfg.cardCodeFontSize;
+      state.config.cardBodyFontSize = defCfg.cardBodyFontSize;
+      populateForms();
+      saveState();
+      applyDeskTypographyVarsToElement(document.getElementById('desk-cards-output'));
+      renderDeskCards();
+      showToast('Jenis dan ukuran font kartu nomor bangku direset.', 'info');
     }
 
     function getFilteredDeskStudents() {
@@ -1415,8 +2015,15 @@
     }
 
     function arrangeCardsInBlock(slice, cols, rows, mode) {
-      if (mode === 'row') return slice;
       const total = cols * rows;
+      if (mode === 'row') {
+        const paddedRow = [];
+        for (let i = 0; i < total; i++) {
+          paddedRow.push(slice[i] || null);
+        }
+        return paddedRow;
+      }
+
       const out = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
@@ -1426,14 +2033,6 @@
           } else if (srcIdx < total) {
             out.push(null);
           }
-        }
-      }
-      while (out.length > 0 && out[out.length - 1] === null) {
-        const rowStart = Math.floor((out.length - 1) / cols) * cols;
-        if (out.slice(rowStart).every((item) => item === null)) {
-          out.splice(rowStart);
-        } else {
-          break;
         }
       }
       return out;
@@ -1480,39 +2079,65 @@
       }
 
       const cols = 4;
-      const rows = Math.max(1, Number(state.config.rowsPerCol) || 3);
+      const rows = Math.max(1, Math.min(8, Number(state.config.rowsPerCol) || 4));
       const blockSize = cols * rows;
       const mode = state.config.fillOrder || 'column';
-      const { schoolName, examTitleCard, academicYear } = state.config;
+      const { schoolName, examTitleCard, academicYear, paperSize, orientation } = state.config;
+      const deskVars = getDeskTypographyCssVars();
+      const deskStyleAttr = Object.entries(deskVars)
+        .map(([k, v]) => `${k}:${v};`)
+        .join('');
+      applyDeskTypographyVarsToElement(out);
 
+      const baseShortMm = paperSize === 'F4' ? 215 : 210;
+      const baseLongMm = paperSize === 'F4' ? 330 : 297;
+      const pageHeightMm = orientation === 'landscape' ? baseShortMm : baseLongMm;
+      const printableHeightMm = Math.max(120, pageHeightMm - 16);
+      const usableHeightPx = printableHeightMm * 3.7795;
+      const printGapPx = rows >= 7 ? 5 : rows >= 5 ? 7 : 10;
+      const computedCardHeightPx = Math.max(
+        64,
+        Math.floor((usableHeightPx - printGapPx * (rows - 1)) / rows)
+      );
+
+      out.style.setProperty('--desk-card-min-h', `${computedCardHeightPx}px`);
+      out.style.setProperty('--desk-print-gap', `${printGapPx}px`);
+
+      const totalPages = Math.ceil(list.length / blockSize);
+      const orientText = orientation === 'landscape' ? 'Landscape' : 'Portrait';
       let html = '';
+
       for (let i = 0; i < list.length; i += blockSize) {
         const slice = list.slice(i, i + blockSize);
         const arranged = arrangeCardsInBlock(slice, cols, rows, mode);
-        const blockNum = Math.floor(i / blockSize) + 1;
-        const breakClass = blockNum > 1 && blockNum % 2 === 1 ? 'page-break-before' : '';
+        const pageNum = Math.floor(i / blockSize) + 1;
+        const breakClass = pageNum > 1 ? 'page-break-before' : '';
 
         html += `
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs print-container ${breakClass}">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <div style="${deskStyleAttr}" class="desk-page-block bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs print-container ${breakClass}">
+            <div class="mb-2.5 pb-1.5 border-b border-slate-100 flex items-center justify-between text-[11px] text-slate-500 no-print">
+              <span>Halaman Cetak <strong>${pageNum}</strong> dari <strong>${totalPages}</strong> &bull; ${rows} baris &times; ${cols} kolom (${blockSize} slot/halaman)</span>
+              <span class="font-semibold text-slate-700">Kertas ${escapeHtml(paperSize || 'A4')} &bull; ${escapeHtml(orientText)}</span>
+            </div>
+            <div class="desk-block-grid" style="grid-template-rows: repeat(${rows}, minmax(0, 1fr));">
               ${arranged
                 .map((stu) => {
                   if (!stu) {
-                    return `<div class="border border-dashed border-slate-200 rounded-lg min-h-[118px] hidden sm:block"></div>`;
+                    return `<div class="border border-dashed border-slate-200 rounded-lg hidden sm:block"></div>`;
                   }
                   const parsed = parseExamCode(stu.examNumber, stu.participantNo, stu.room);
                   const absenPart = stu.absen ? ` / ${escapeHtml(stu.absen)}` : '';
                   return `
                     <article class="desk-card">
                       <div class="desk-card-header">
-                        <div class="text-[10px] font-extrabold uppercase tracking-tight">${escapeHtml(schoolName)}</div>
-                        <div class="text-[9px] font-bold uppercase">${escapeHtml(examTitleCard)}</div>
-                        <div class="text-[8.5px] font-semibold uppercase">${escapeHtml(academicYear)}</div>
+                        <div class="desk-card-school">${escapeHtml(schoolName)}</div>
+                        <div class="desk-card-title">${escapeHtml(examTitleCard)}</div>
+                        <div class="desk-card-year">${escapeHtml(academicYear)}</div>
                       </div>
                       <div class="desk-card-body">
-                        <div class="text-xs sm:text-sm font-extrabold tracking-tight">${escapeHtml(parsed.combined)}</div>
-                        <div class="text-[10px] sm:text-[11px] font-bold uppercase leading-tight">${escapeHtml(stu.name)}</div>
-                        <div class="text-[10px] font-semibold uppercase">${escapeHtml(stu.className)}${absenPart}</div>
+                        <div class="desk-card-code">${escapeHtml(parsed.combined)}</div>
+                        <div class="desk-card-name">${escapeHtml(stu.name)}</div>
+                        <div class="desk-card-class">${escapeHtml(stu.className)}${absenPart}</div>
                       </div>
                     </article>
                   `;
@@ -1561,19 +2186,68 @@
       if (lbl) lbl.textContent = `${size}px`;
       saveState();
 
-      // Perbarui langsung CSS variable pada output ruang jika sudah ada agar instan tanpa kedip
       const out = document.getElementById('room-labels-output');
-      if (out) {
-        out.style.setProperty('--room-signage-size', `${size}px`);
-      }
+      applyRoomTypographyVarsToElement(out);
       renderRoomLabels();
+    }
+
+    function handleRoomFontFamilyChange(fontKey) {
+      const valid = ['inter', 'jakarta', 'montserrat', 'slab', 'system'];
+      state.config.roomView.fontFamily = valid.includes(fontKey) ? fontKey : 'inter';
+      saveState();
+      applyRoomTypographyVarsToElement(document.getElementById('room-labels-output'));
+      renderRoomLabels();
+    }
+
+    function handleRoomComponentStyle(propKey, rawVal) {
+      const rv = state.config.roomView;
+      const bounds = {
+        logoSize: { min: 28, max: 110, def: 56, labelId: 'room-logo-size-label' },
+        schoolFontSize: { min: 10, max: 26, def: 14, labelId: 'room-school-size-label' },
+        examFontSize: { min: 9, max: 20, def: 11, labelId: 'room-exam-size-label' },
+        yearFontSize: { min: 8, max: 18, def: 10, labelId: 'room-year-size-label' },
+        gradeFontSize: { min: 10, max: 24, def: 14, labelId: 'room-grade-size-label' },
+        rangeFontSize: { min: 10, max: 24, def: 14, labelId: 'room-range-size-label' },
+        noteFontSize: { min: 9, max: 22, def: 12, labelId: 'room-note-size-label' }
+      };
+      const cfg = bounds[propKey];
+      if (!cfg) return;
+
+      const parsed = Math.max(cfg.min, Math.min(cfg.max, Number(rawVal) || cfg.def));
+      rv[propKey] = parsed;
+
+      const lbl = document.getElementById(cfg.labelId);
+      if (lbl) lbl.textContent = `${parsed}px`;
+
+      saveState();
+      applyRoomTypographyVarsToElement(document.getElementById('room-labels-output'));
+      renderRoomLabels();
+    }
+
+    function resetRoomTypographyAndLogo() {
+      const defRv = createDefaultConfig().roomView;
+      const rv = state.config.roomView;
+      rv.fontFamily = defRv.fontFamily;
+      rv.logoSize = defRv.logoSize;
+      rv.schoolFontSize = defRv.schoolFontSize;
+      rv.examFontSize = defRv.examFontSize;
+      rv.yearFontSize = defRv.yearFontSize;
+      rv.gradeFontSize = defRv.gradeFontSize;
+      rv.rangeFontSize = defRv.rangeFontSize;
+      rv.noteFontSize = defRv.noteFontSize;
+      rv.signageFontSize = defRv.signageFontSize;
+
+      populateForms();
+      saveState();
+      applyRoomTypographyVarsToElement(document.getElementById('room-labels-output'));
+      renderRoomLabels();
+      showToast('Jenis font, ukuran komponen, dan ukuran logo direset.', 'info');
     }
 
     function handleLabelsPerPageChange(val) {
       const count = [1, 2, 4].includes(Number(val)) ? Number(val) : 2;
       state.config.roomView.labelsPerPage = count;
 
-      // Jika pengguna memilih Label per Halaman (Mode Grid), aktifkan otomatis mode Grid agar perubahannya langsung terlihat
       if (state.config.roomView.positionMode !== 'grid') {
         state.config.roomView.positionMode = 'grid';
         const posSelect = document.getElementById('room-position-mode');
@@ -1641,7 +2315,6 @@
       const code = String(nextNum).padStart(2, '0');
       const idx = existing.length;
       const defPos = defaultRoomXY(idx);
-      getRoomMeta(code, true);
       const meta = getRoomMeta(code, true);
       meta.x = defPos.x;
       meta.y = defPos.y;
@@ -1981,16 +2654,16 @@
           return `
             <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/90 px-3.5 py-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-9 h-9 rounded-lg bg-slate-900 text-white text-base font-black flex items-center justify-center shrink-0">
+                <span class="room-grade-badge">
                   ${gNum}
                 </span>
                 <div class="min-w-0">
-                  <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Kelas ${gNum}</div>
-                  <div class="text-[11px] font-semibold text-slate-600">${info.count} / ${info.capacity} peserta</div>
+                  <div class="room-grade-label">Kelas ${gNum}</div>
+                  <div class="room-grade-count">${info.count} / ${info.capacity} peserta</div>
                 </div>
               </div>
               <div
-                class="text-xs sm:text-sm font-extrabold text-slate-900 text-right editable-slot px-2 py-1"
+                class="room-range-value editable-slot px-2 py-1"
                 title="Klik untuk mengedit rentang nomor peserta"
                 onclick="inlineEditRoomField(this, 'range', '${escapeHtml(room.roomCode)}', ${gNum})"
               >
@@ -2007,7 +2680,7 @@
             data-room-code="${escapeHtml(room.roomCode)}"
             data-sub-key="footer"
             style="transform: translate(${footerOff.dx}px, ${footerOff.dy}px);"
-            class="free-sub-block ${isFree ? 'can-drag-sub' : ''} mt-3.5 pt-3 border-t border-slate-200 flex items-center justify-between gap-2 text-xs"
+            class="free-sub-block ${isFree ? 'can-drag-sub' : ''} mt-3.5 pt-3 border-t border-slate-200 flex items-center justify-between gap-2"
           >
             <div class="flex items-center gap-2">
               ${
@@ -2024,7 +2697,7 @@
               </span>
             </div>
             <span
-              class="text-slate-600 font-semibold text-right editable-slot px-1.5 py-0.5"
+              class="room-note-text editable-slot px-1.5 py-0.5"
               title="Klik untuk mengedit catatan ruang"
               onclick="inlineEditRoomField(this, 'note', '${escapeHtml(room.roomCode)}')"
             >
@@ -2091,13 +2764,13 @@
             <div class="flex items-center gap-3 min-w-0">
               ${
                 showLogo
-                  ? `<div class="w-14 h-14 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0">${logoHtml}</div>`
+                  ? `<div class="room-logo-box">${logoHtml}</div>`
                   : ''
               }
               <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-black uppercase tracking-tight text-slate-900 truncate">${escapeHtml(schoolName)}</div>
-                <div class="text-[11px] font-bold uppercase text-indigo-700">RUANG PESERTA &bull; ${escapeHtml(examTitleRoom)}</div>
-                <div class="text-[10px] font-semibold uppercase text-slate-500">${escapeHtml(academicYear)}</div>
+                <div class="room-school-title truncate">${escapeHtml(schoolName)}</div>
+                <div class="room-exam-title">RUANG PESERTA &bull; ${escapeHtml(examTitleRoom)}</div>
+                <div class="room-year-title">${escapeHtml(academicYear)}</div>
               </div>
             </div>
 
@@ -2244,8 +2917,11 @@
       const labelsPerPage = [1, 2, 4].includes(Number(rv.labelsPerPage)) ? Number(rv.labelsPerPage) : 2;
       const logoHtml = getLogoMarkup();
       const { schoolName, examTitleRoom, academicYear } = state.config;
-      const signageStyleAttr = `--room-signage-size:${signageSize}px;`;
-      out.style.setProperty('--room-signage-size', `${signageSize}px`);
+      const typoVars = getRoomTypographyCssVars();
+      const signageStyleAttr = Object.entries(typoVars)
+        .map(([k, v]) => `${k}:${v};`)
+        .join('');
+      applyRoomTypographyVarsToElement(out);
 
       if (isFree) {
         const stageHeight = rooms.reduce((acc, r) => Math.max(acc, (r.y || 20) + 400), 760);
@@ -2725,25 +3401,49 @@
       const rooms = buildRoomSummaries();
       const grades = Array.from(new Set(state.students.map((s) => extractGrade(s.className)))).sort();
 
-      document.getElementById('summary-total-students').textContent = String(state.students.length);
-      document.getElementById('summary-total-rooms').textContent = String(rooms.length);
-      document.getElementById('summary-grades').textContent = grades.length ? `Kelas ${grades.join(', ')}` : '-';
-      document.getElementById('summary-fill-order').textContent =
-        state.config.fillOrder === 'row' ? 'Per Baris (Horizontal)' : 'Per Kolom (Vertikal)';
+      safeSetText('summary-total-students', String(state.students.length));
+      safeSetText('summary-total-rooms', String(rooms.length));
+      safeSetText('summary-grades', grades.length ? `Kelas ${grades.join(', ')}` : '-');
+      safeSetText(
+        'summary-fill-order',
+        state.config.fillOrder === 'row' ? 'Per Baris (Horizontal)' : 'Per Kolom (Vertikal)'
+      );
     }
 
     function renderAll() {
-      updateSummary();
-      renderDeskCards();
-      renderRoomLabels();
-      renderStudentTable();
+      try {
+        updateSummary();
+        renderDeskCards();
+        renderRoomLabels();
+        renderStudentTable();
+      } catch (err) {
+        console.error('Terjadi kesalahan saat merender tampilan:', err);
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      populateForms();
-      switchTab(state.activeTab || 'cards');
-    });
+    function initApp() {
+      try {
+        loadState();
+        populateForms();
+        switchTab(state.activeTab || 'cards');
+      } catch (err) {
+        console.error('Gagal menginisialisasi aplikasi:', err);
+        state.config = createDefaultConfig();
+        state.students = createSampleStudents();
+        try {
+          populateForms();
+          switchTab('cards');
+        } catch (fallbackErr) {
+          console.error('Fallback render gagal:', fallbackErr);
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
